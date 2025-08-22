@@ -1,0 +1,5 @@
+sqlmodel==0.0.24
+environs==14.3.0
+psycopg[binary]==3.2.9
+pytest==8.4.1
+requests==2.32.4

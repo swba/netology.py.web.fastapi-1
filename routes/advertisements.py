@@ -2,13 +2,13 @@ from typing import Annotated
 
 from fastapi import APIRouter, Path, HTTPException, Depends, status
 
+from models import crud
 from models.advertisement import (
     Advertisement,
     AdvertisementCreate,
     AdvertisementUpdate
 )
 
-from . import crud
 from .deps import SessionDep
 
 

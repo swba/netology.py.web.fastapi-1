@@ -8,6 +8,7 @@ from models.advertisement import (
     AdvertisementUpdate
 )
 
+from . import crud
 from .deps import SessionDep
 
 
@@ -27,11 +28,12 @@ router = APIRouter(prefix='/api/v1/advertisements', tags=['advertisements'])
 
 
 @router.post('/', status_code=status.HTTP_201_CREATED)
-async def advertisements_post(data: AdvertisementCreate, session: SessionDep):
+async def advertisements_post(
+        data: AdvertisementCreate,
+        session: SessionDep
+) -> Advertisement:
     advertisement = Advertisement.model_validate(data)
-    session.add(advertisement)
-    session.commit()
-    session.refresh(advertisement)
+    crud.save(advertisement, session)
     return advertisement
 
 @router.get('/{id}')
@@ -46,9 +48,7 @@ async def advertisements_patch(
 ) -> Advertisement:
     data = data.model_dump(exclude_unset=True)
     advertisement.sqlmodel_update(data)
-    session.add(advertisement)
-    session.commit()
-    session.refresh(advertisement)
+    crud.save(advertisement, session)
     return advertisement
 
 @router.delete('/{id}')
@@ -56,8 +56,7 @@ async def advertisements_delete(
         advertisement: AdvertisementDep,
         session: SessionDep
 ) -> dict:
-    session.delete(advertisement)
-    session.commit()
+    crud.delete(advertisement, session)
     return {
         'message': "Advertisement deleted successfully"
     }

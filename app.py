@@ -13,5 +13,9 @@ async def lifespan(app: FastAPI):
     yield
     dispose_engine()
 
-app = FastAPI(lifespan=lifespan)
+app = FastAPI(
+    title="Advertisements API",
+    description="CRUD operations on advertisements.",
+    lifespan=lifespan
+)
 app.include_router(advertisements.router)

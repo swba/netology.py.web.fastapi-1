@@ -20,6 +20,6 @@ class AdvertisementCreate(AdvertisementBase):
 
 
 class AdvertisementUpdate(AdvertisementBase):
-    title: str | None = None
+    title: str | None = Field(max_length=100, default=None)
     description: str | None = None
     price: Decimal | None = None

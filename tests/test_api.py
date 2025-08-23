@@ -38,6 +38,18 @@ def test_advertisement_create_no_price():
     assert json['detail'][0]['type'] == 'missing'
     assert json['detail'][0]['msg'] == 'Field required'
 
+def test_advertisement_create_incorrect_price():
+    response = post_advertisement({
+        'title': 'Test',
+        'description': 'Test, test and test.',
+        'price': 'abc'
+    })
+    assert response.status_code == 422
+    json = response.json()
+    assert json['detail'][0]['loc'] == ['body', 'price']
+    assert json['detail'][0]['type'] == 'decimal_parsing'
+    assert json['detail'][0]['msg'] == 'Input should be a valid decimal'
+
 def assert_first_advertisement(response, data: dict = None):
     if data is None:
         data = {}

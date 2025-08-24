@@ -1,12 +1,14 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Path, HTTPException, Depends, status
+from sqlmodel import select, col, cast, DATE
 
 from models import crud
 from models.advertisement import (
     Advertisement,
     AdvertisementCreate,
-    AdvertisementUpdate
+    AdvertisementUpdate,
+    AdvertisementSearch
 )
 
 from .deps import SessionDep
@@ -35,6 +37,26 @@ async def advertisements_post(
     advertisement = Advertisement.model_validate(data)
     crud.save(advertisement, session)
     return advertisement
+
+@router.get('/')
+async def advertisements_search(
+        search: Annotated[AdvertisementSearch, Depends()],
+        session: SessionDep
+) -> list[Advertisement]:
+    stmt = select(Advertisement).order_by(col(Advertisement.created).desc())
+    if search.title:
+        stmt = stmt.where(col(Advertisement.title).ilike(f'%{search.title}%'))
+    if search.description:
+        stmt = stmt.where(col(Advertisement.description).ilike(f'%{search.description}%'))
+    if search.price:
+        stmt = stmt.where(Advertisement.price == search.price)
+    if search.price_ge:
+        stmt = stmt.where(Advertisement.price >= search.price_ge)
+    if search.price_le:
+        stmt = stmt.where(Advertisement.price <= search.price_le)
+    if search.created_date:
+        stmt = stmt.where(cast(Advertisement.created, DATE) == search.created_date)
+    return session.scalars(stmt)
 
 @router.get('/{id}')
 async def advertisements_get(advertisement: AdvertisementDep) -> Advertisement:
